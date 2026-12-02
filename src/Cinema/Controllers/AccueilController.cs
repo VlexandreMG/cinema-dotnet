@@ -26,7 +26,7 @@ public class AccueilController : ApjController
     {
         var sa = new Salle();
         sa.Nom = " Salle D ";
-        ViewData["Salle"] = sa;
+        ViewData["Salle"] = sa.Nom;
         return View();
     }
 }
