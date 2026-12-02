@@ -22,4 +22,11 @@ public class AccueilController : ApjController
     }
 
     [HttpGet("/test/creer")]
+    public IActionResult Creer() 
+    {
+        var sa = new Salle();
+        sa.Nom = " Salle D ";
+        ViewData["Salle"] = sa;
+        return View();
+    }
 }
