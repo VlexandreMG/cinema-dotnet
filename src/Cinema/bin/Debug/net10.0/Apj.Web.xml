@@ -1,0 +1,446 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Apj.Web</name>
+    </assembly>
+    <members>
+        <member name="T:Apj.Affichage.Champ">
+            <summary>
+            Equivalent de affichage.Champ : un champ de formulaire (ou une ligne de fiche).
+            Les reglages se font comme en Java, et s'enchainent :
+            <code>p.GetFormu().GetChamp("daty").SetVisible(false);
+            p.GetFormu().GetChamp("idclient").SetLibelle("Client");</code>
+            Les libelles sont du HTML (ex. "S&amp;eacute;ance") ; les valeurs sont toujours encodees.
+            </summary>
+        </member>
+        <member name="P:Apj.Affichage.Champ.Type">
+            <summary>text, number, date, datetime-local, time, hidden, textarea, password, checkbox, file.</summary>
+        </member>
+        <member name="P:Apj.Affichage.Champ.Autre">
+            <summary>Attributs HTML en plus, ajoutes tels quels (ex. onchange="...").</summary>
+        </member>
+        <member name="P:Apj.Affichage.Champ.Lien">
+            <summary>Pour une fiche : la valeur devient un lien Lien + "&amp;" + ParamLien + valeur.</summary>
+        </member>
+        <member name="P:Apj.Affichage.Champ.NomAttribut">
+            <summary>Le nom de l'attribut de la classe (sans le suffixe _0, _1 des lignes d'un tableau).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.GetLibelle">
+            <summary>Le libelle, ou a defaut le nom de l'attribut (sans le _0 des lignes).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.SetLien(System.String,System.String)">
+            <summary>Dans une fiche, affiche la valeur comme un lien : SetLien("/reservation/fiche?x=1", "id=").</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.SetVisible(System.Collections.Generic.IEnumerable{Apj.Affichage.Champ},System.Boolean)">
+            <summary>Cache ou montre tous les champs d'une colonne (Champ.setVisible(Champ[], boolean) en Java).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.Cloner(System.String)">
+            <summary>Copie du champ sous un autre nom (pour les lignes d'un tableau : idplace_0, idplace_1...).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.GetHtmlInsert">
+            <summary>Le HTML de saisie du champ (input, textarea ou select).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.GetHtml">
+            <summary>Le HTML dans un formulaire de recherche (identique a la saisie, sans "required").</summary>
+        </member>
+        <member name="M:Apj.Affichage.Champ.GetHtmlAffichage(System.String)">
+            <summary>La valeur affichee dans une fiche (avec son lien eventuel).</summary>
+        </member>
+        <member name="T:Apj.Affichage.Deroulante">
+             <summary>
+             Les listes deroulantes dependantes (le servlet /Deroulante de l'APJ Java).
+            
+             En Java, la page envoyait au navigateur le nom de la table et de la classe, puis le servlet
+             les remettait dans une requete SQL : n'importe qui pouvait lire n'importe quelle table.
+             Ici la page enregistre la liste cote serveur et le navigateur ne recoit qu'une cle :
+             <code>
+             // quand la seance change, recharger la liste idplace_0 avec les places de cette seance
+             string js = Deroulante.Js("this.value", "idplace_0", new PlaceSeanceLib(), "idseance", "id", "libelle");
+             p.GetFormu().GetChamp("idseance").SetAutre("onchange=\"" + js + "\"");
+             </code>
+             Le navigateur appelle /apj/deroulante?cle=...&amp;valeur=... (voir apj.js).
+             </summary>
+        </member>
+        <member name="M:Apj.Affichage.Deroulante.Enregistrer(Apj.Bean.ClassMAPTable,System.String,System.String,System.String,System.String)">
+            <summary>Enregistre une liste dependante et renvoie sa cle.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Deroulante.Js(System.String,System.String,Apj.Bean.ClassMAPTable,System.String,System.String,System.String,System.String)">
+            <summary>
+            L'appel JavaScript qui recharge la liste idCible : a mettre dans un onchange.
+            expressionValeur est du JavaScript (en general "this.value").
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Deroulante.Options(Apj.Affichage.Deroulante.Definition,System.String,Apj.Utils.Connexion)">
+            <summary>Les options (valeur, libelle) d'une liste dependante pour une valeur du filtre.</summary>
+        </member>
+        <member name="T:Apj.Affichage.Formulaire">
+             <summary>
+             Equivalent de affichage.Formulaire : la liste des champs d'une page et leur HTML.
+            
+             Un formulaire a soit des champs simples (en-tete : PageInsert, PageRecherche),
+             soit des lignes de champs (tableau : les lignes d'une PageInsertMultiple, nommees idplace_0, idplace_1...).
+            
+             Comme en Java, il ne produit PAS la balise &lt;form&gt; : c'est la page (la vue) qui l'ecrit.
+             </summary>
+        </member>
+        <member name="P:Apj.Affichage.Formulaire.AvecBoutons">
+            <summary>
+            Afficher les boutons Enregistrer / Reinitialiser sous les champs.
+            Faux pour l'en-tete d'une PageInsertMultiple : le bouton est sous le tableau des lignes.
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.GetChamp(System.String)">
+            <summary>Le champ de ce nom (en-tete, puis lignes : "idplace_0"). Erreur claire s'il n'existe pas.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.AjouterChamp(System.String[])">
+            <summary>Ajoute des champs qui ne sont pas des attributs de la classe (lus ensuite a la main dans la requete).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.ChangerEnChamp(Apj.Affichage.Champ[])">
+            <summary>
+            Remplace des champs par d'autres de meme nom (souvent des Liste).
+            La valeur deja saisie et le libelle deja regle sont conserves.
+            Pour un formulaire en tableau, chaque ligne recoit une copie (nom_0, nom_1...).
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.SetOrdre(System.String[])">
+            <summary>Met ces champs en premier, dans cet ordre ; les autres suivent.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.ChangerLibelle(System.String[])">
+            <summary>Donne les libelles dans l'ordre des champs.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.ConstruireLignes(System.Collections.Generic.IReadOnlyList{Apj.Affichage.Champ},System.Int32)">
+            <summary>Construit nbLigne lignes a partir d'un modele de champs : nom_0, nom_1, ...</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.GetChampFille(System.String)">
+            <summary>Le champ d'un attribut sur toutes les lignes (pour les cacher ou les regler d'un coup).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.TousLesChamps">
+            <summary>Tous les champs : en-tete puis lignes.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.MakeHtmlInsertTabIndex">
+            <summary>Fabrique le HTML de saisie (cards APJ) et le garde ; GetHtmlInsert() le renvoie.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.GetHtmlChamps">
+            <summary>Le HTML des champs seuls, sans boutons (pour placer ses propres boutons).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.MakeHtmlInsertTableauIndex">
+            <summary>
+            Fabrique le tableau des lignes : une case a cocher "ids" par ligne (valeur = numero de ligne),
+            puis un champ par colonne visible. Modifier une ligne coche sa case.
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.GetHtmlEnsemble">
+            <summary>Le bloc de recherche (champs + boutons Rechercher / Reinitialiser), sans la balise form.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Formulaire.GetHtmlChampInvisible">
+            <summary>Champs caches (pour reposter des valeurs).</summary>
+        </member>
+        <member name="T:Apj.Affichage.Liste">
+            <summary>
+            Equivalent de affichage.Liste : un champ en liste deroulante, rempli depuis une table.
+            <code>
+            var listes = new Liste[]
+            {
+                new Liste("idclient", new Client(), "nom", "id"),
+                new Liste("idseance", new SeanceLib(), "libelle", "id", " and daty >= trunc(sysdate)"),
+            };
+            p.GetFormu().ChangerEnChamp(listes);
+            </code>
+            Les options sont chargees par PreparerDataFormu() de la page.
+            On peut aussi donner des options fixes : new Liste("sens", new[] { ("E", "Entree"), ("S", "Sortie") }).
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Liste.AjouterVide(System.String)">
+            <summary>Ajoute une premiere option vide (aucun choix).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Liste.SetDeroulanteDependante(Apj.Affichage.Liste,System.String,System.String)">
+            <summary>
+            Quand cette liste change, la liste "cible" est rechargee avec les lignes dont colFiltre = la valeur choisie.
+            Ex. film -> seances du film : listeFilm.SetDeroulanteDependante(listeSeance, "idfilm", "onchange").
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Liste.PreparerData(Apj.Utils.Connexion)">
+            <summary>Charge les options depuis la base (appele par la page).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Liste.LibelleDe(System.String)">
+            <summary>Le libelle de l'option correspondant a une valeur (pour l'affichage d'une fiche).</summary>
+        </member>
+        <member name="T:Apj.Affichage.Page">
+            <summary>
+            Equivalent de affichage.Page : ce qui est commun a toutes les pages APJ
+            (l'objet de base, la requete, l'utilisateur, le lien, le formulaire).
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.GetTitre">
+            <summary>Le titre affiche au-dessus du formulaire.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.GetParameter(Microsoft.AspNetCore.Http.HttpRequest,System.String)">
+            <summary>request.getParameter : formulaire POST puis URL.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.GetParameterValues(Microsoft.AspNetCore.Http.HttpRequest,System.String)">
+            <summary>request.getParameterValues : toutes les valeurs (cases a cocher, select multiple).</summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.TypeHtml(Apj.Bean.ChampTable)">
+            <summary>Le type HTML d'un champ d'apres la propriete et la colonne.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.ChampsDepuisClasse(Apj.Bean.ClassMAPTable,System.Boolean)">
+            <summary>Un champ par colonne (de la table d'ecriture ou de lecture) presente dans la classe.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.Remplir(Apj.Bean.ClassMAPTable,System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.String}},Microsoft.AspNetCore.Http.HttpRequest)">
+            <summary>Remplit un objet avec les valeurs de la requete, pour chaque champ qui est un attribut de la classe.</summary>
+        </member>
+        <member name="M:Apj.Affichage.Page.PreparerDataFormu">
+            <summary>Charge les options de toutes les listes du formulaire (une seule connexion).</summary>
+        </member>
+        <member name="T:Apj.Affichage.PageConsulte">
+            <summary>
+            Equivalent de affichage.PageConsulte : la fiche d'UN objet, lu d'apres le parametre "id" de l'URL.
+            <code>
+            var pc = new PageConsulte(new ReservationLib(), Request, u);   // lit ?id=RSV000001
+            var r = (ReservationLib)pc.GetBase();
+            pc.GetChampByName("idclient").SetVisible(false);
+            pc.GetChampByName("client").SetLibelle("Client");
+            pc.GetChampByName("idreservation").SetLien("/reservation/fiche", "id=");
+            // dans la vue : @Html.Raw(pc.GetHtml())
+            </code>
+            L'objet est lu dans sa table de lecture (NomTableSelect) : on passe souvent une classe "Lib" sur une vue.
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.PageConsulte.GetChampByName(System.String)">
+            <summary>Le champ de la fiche (pour changer son libelle, le cacher, en faire un lien).</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageConsulte.ValeurAffichee(Apj.Affichage.Champ)">
+            <summary>Le texte affiche pour une valeur : date dd/MM/yyyy, montant 1 500,00, etat en couleur.</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageConsulte.GetHtml">
+            <summary>La fiche : un tableau libelle / valeur des champs visibles.</summary>
+        </member>
+        <member name="T:Apj.Affichage.PageInsert">
+             <summary>
+             Equivalent de affichage.PageInsert : le formulaire de saisie d'UN objet.
+             <code>
+             var p = new PageInsert(new Achat(), Request, u);
+             p.GetFormu().GetChamp("daty").SetVisible(false);
+             p.GetFormu().ChangerEnChamp(new Liste("iddistributeur", new Distributeur(), "nom", "id").AjouterVide());
+             p.PreparerDataFormu();
+             p.GetFormu().MakeHtmlInsertTabIndex();
+             // dans la vue : &lt;form method="post" action="..."&gt;@Html.Raw(p.GetFormu().GetHtmlInsert())&lt;/form&gt;
+            
+             // a la reception du formulaire :
+             var achat = (Achat)new PageInsert(new Achat(), Request, u).GetObjectAvecValeur();
+             u.CreateObject(achat);
+             </code>
+             Un champ par colonne de la table presente dans la classe. La cle primaire est cachee (calculee a l'insertion).
+             Les valeurs deja envoyees (formulaire reposte) sont reprises.
+             </summary>
+        </member>
+        <member name="M:Apj.Affichage.PageInsert.GetObjectAvecValeur">
+            <summary>Un nouvel objet de la classe, rempli avec les valeurs envoyees par le formulaire.</summary>
+        </member>
+        <member name="T:Apj.Affichage.PageInsertMultiple">
+             <summary>
+             Equivalent de affichage.PageInsertMultiple : une mere (en-tete) et plusieurs lignes filles.
+             <code>
+             var p = new PageInsertMultiple(new Reservation(), new ReservationDetail(), Request, 5, u);
+             p.GetFormu().GetChamp("daty").SetVisible(false);                     // en-tete
+             Champ.SetVisible(p.GetFormufle().GetChampFille("prix"), false);      // une colonne des lignes
+             p.GetFormufle().ChangerEnChamp(new Liste("idplace", new PlaceSeanceLib(), "libelle", "id", " and 1 = 2"));
+             p.PreparerDataFormu();
+             p.GetFormu().MakeHtmlInsertTabIndex();
+             p.GetFormufle().MakeHtmlInsertTableauIndex();
+             </code>
+             Chaque ligne a une case a cocher "ids" (valeur = numero de ligne) et des champs nommes attribut_numero
+             (idplace_0, idplace_1...).
+            
+             A la reception, le constructeur avec les lignes cochees reconstruit les objets :
+             <code>
+             var p = new PageInsertMultiple(new Reservation(), new ReservationDetail(), Request, nbLigne, Request.Form["ids"]);
+             u.CreateObjectMultiple(p.GetObjectAvecValeur(), "idreservation", p.GetObjectFilleAvecValeur());
+             </code>
+             </summary>
+        </member>
+        <member name="M:Apj.Affichage.PageInsertMultiple.GetFormufle">
+            <summary>Le formulaire des lignes (les filles).</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageInsertMultiple.GetObjectAvecValeur">
+            <summary>La mere remplie avec l'en-tete envoye.</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageInsertMultiple.GetObjectFilleAvecValeur">
+            <summary>
+            Les lignes envoyees. Si des cases "ids" sont cochees, seulement celles-la ;
+            sinon les lignes dont au moins un champ visible est rempli.
+            </summary>
+        </member>
+        <member name="T:Apj.Affichage.PageRecherche">
+            <summary>
+            Equivalent de affichage.PageRecherche : une liste avec formulaire de recherche, pagination et totaux.
+            <code>
+            string[] criteres  = { "designation", "daty" };            // champs du formulaire de recherche
+            string[] intervals = { "daty" };                           // daty -> daty1 (du) ... daty2 (au)
+            string[] colonnes  = { "daty", "designation", "entree", "sortie" };
+            var pr = new PageRecherche(new MouvementCaisse(), Request, criteres, intervals, 3, colonnes, colonnes.Length);
+            pr.SetUtilisateur(u);
+            pr.SetAWhere(" and idcaisse = 'CAI001'");
+            pr.GetFormu().GetChamp("daty1").SetLibelle("Du");
+            pr.CreerObjetPage(colonnes, new[] { "entree", "sortie" });   // la requete ; totaux de ces colonnes
+            pr.GetTableau().SetLibelleAffiche("Date", "D&amp;eacute;signation", "Entr&amp;eacute;e", "Sortie");
+            // vue : &lt;form&gt;@Html.Raw(pr.GetFormu().GetHtmlEnsemble())&lt;/form&gt;
+            //       @Html.Raw(pr.GetTableauRecap().GetHtml()) @Html.Raw(pr.GetTableau().GetHtml()) @Html.Raw(pr.GetBasPage())
+            </code>
+            Criteres texte : like '%valeur%'. Criteres nombre ou date hors intervalle : egalite.
+            Parametres d'URL reconnus : numPag (page), colonneTri et ordre (asc/desc).
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.PageRecherche.CreerObjetPage(System.String[],System.String[])">
+            <summary>Lit les criteres envoyes, fait la recherche paginee et prepare les tableaux.</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageRecherche.GetNombrePage">
+            <summary>Nombre de pages d'apres le total et le nombre par page.</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageRecherche.LienPage(System.Int32)">
+            <summary>L'URL de cette page avec les criteres envoyes et un autre numero de page.</summary>
+        </member>
+        <member name="M:Apj.Affichage.PageRecherche.GetBasPage">
+            <summary>La pagination : precedent, numero de page, suivant.</summary>
+        </member>
+        <member name="T:Apj.Affichage.TableauRecherche">
+            <summary>
+            Equivalent de affichage.TableauRecherche : le tableau HTML d'une liste d'objets.
+            <code>
+            pr.GetTableau().SetLibelleAffiche("Date", "D&amp;eacute;signation", "Montant");
+            pr.GetTableau().SetLien("id", "/reservation/fiche", "id");    // la colonne id devient un lien ?id=...
+            </code>
+            </summary>
+        </member>
+        <member name="M:Apj.Affichage.TableauRecherche.SetLibelleAffiche(System.String[])">
+            <summary>Les titres des colonnes (HTML), dans l'ordre des colonnes.</summary>
+        </member>
+        <member name="M:Apj.Affichage.TableauRecherche.SetLien(System.String,System.String,System.String,System.String)">
+            <summary>La colonne devient un lien : lien?nomParam=valeur de colonneParam (par defaut l'id).</summary>
+        </member>
+        <member name="M:Apj.Affichage.TableauRecherche.SetFormat(System.String,System.Func{System.Object,System.String})">
+            <summary>Un affichage sur mesure pour une colonne (recoit l'objet de la ligne, renvoie du HTML).</summary>
+        </member>
+        <member name="T:Apj.Affichage.TableauRecap">
+            <summary>Le recapitulatif d'une recherche : nombre de lignes et totaux des colonnes de somme.</summary>
+        </member>
+        <member name="T:Apj.Web.ApjConnecteAttribute">
+            <summary>
+            Protege un controleur ou une action : sans utilisateur connecte, renvoie vers la page de connexion
+            en retenant la page demandee (security-login.jsp en Java).
+            <code>[ApjConnecte] public class ReservationController : ApjController { ... }</code>
+            </summary>
+        </member>
+        <member name="T:Apj.Web.ApjController">
+            <summary>
+            Controleur de base pour les pages APJ : exige un utilisateur connecte et donne des raccourcis.
+            <code>
+            public class CaisseController : ApjController
+            {
+                public IActionResult Etat() { var u = Utilisateur; ... }
+            }
+            </code>
+            </summary>
+        </member>
+        <member name="P:Apj.Web.ApjController.Utilisateur">
+            <summary>L'utilisateur connecte (session.getAttribute("u")).</summary>
+        </member>
+        <member name="M:Apj.Web.ApjController.AlerteEtRetour(System.Exception)">
+            <summary>
+            Comme les JSP de l'APJ : affiche le message dans une alerte puis revient a la page precedente.
+            A utiliser dans un catch.
+            </summary>
+        </member>
+        <member name="T:Apj.Web.ApjExtensions">
+            <summary>
+            Branchement de l'APJ dans une application ASP.NET Core (Program.cs) :
+            <code>
+            builder.Services.AddApj(builder.Configuration, o =>
+            {
+                o.TitreApplication = "Cin&amp;eacute;ma";
+                o.LienAccueil = "/accueil";
+            });
+            var app = builder.Build();
+            app.UseApj();
+            app.MapDefaultControllerRoute();
+            </code>
+            La connexion Oracle se lit dans la section "Apj" de appsettings.json :
+            <code>
+            "Apj": { "Url": "jdbc:oracle:thin:@127.0.0.1:1521:EE", "User": "cinema", "Password": "cinema", "Debug": true }
+            </code>
+            ou, a defaut, dans un fichier apj.properties a cote de l'application (meme format qu'en Java).
+            </summary>
+        </member>
+        <member name="M:Apj.Web.ApjExtensions.UseApj(Microsoft.AspNetCore.Builder.WebApplication)">
+            <summary>Fichiers statiques (CSS, JS de l'APJ) et session. A appeler avant MapControllerRoute.</summary>
+        </member>
+        <member name="T:Apj.Web.ApjOptions">
+            <summary>Les reglages de l'APJ web, donnes dans Program.cs : builder.Services.AddApj(builder.Configuration, o => { ... }).</summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.TitreApplication">
+            <summary>Nom affiche dans l'onglet et sur la page de connexion.</summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.LienAccueil">
+            <summary>La page apres connexion si le role n'a pas de page d'accueil (USERHOMEPAGE).</summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.LienConnexion">
+            <summary>La page de connexion (les pages protegees y renvoient).</summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.Logo">
+            <summary>Logo (chemin web) en haut du menu et sur la page de connexion.</summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.CreerUtilisateur">
+            <summary>
+            Fabrique l'utilisateur de session. A remplacer pour utiliser une classe derivee de UserEJB
+            (ex. o.CreerUtilisateur = () => new CinemaUserEJB();).
+            </summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.TransformerLienMenu">
+            <summary>
+            Transforme les liens de la table MENUDYNAMIQUE (ecrits pour les JSP) en URL .NET.
+            Par defaut : "module.jsp?but=reservation/reservation-saisie.jsp" devient "/reservation/reservation-saisie".
+            </summary>
+        </member>
+        <member name="P:Apj.Web.ApjOptions.DureeSession">
+            <summary>Duree de la session sans activite.</summary>
+        </member>
+        <member name="T:Apj.Web.ApjSession">
+             <summary>
+             L'utilisateur connecte en session (session.getAttribute("u") en JSP).
+            
+             La session ASP.NET Core ne stocke que des chaines : on y garde une cle, et le UserEJB
+             est conserve en memoire du serveur sous cette cle.
+             <code>
+             UserEJB? u = HttpContext.GetUserEJB();
+             </code>
+             </summary>
+        </member>
+        <member name="M:Apj.Web.ApjSession.GetUserEJB(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>L'utilisateur connecte, ou null.</summary>
+        </member>
+        <member name="M:Apj.Web.ApjSession.GetUserEJBObligatoire(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>L'utilisateur connecte ; erreur s'il n'y en a pas.</summary>
+        </member>
+        <member name="M:Apj.Web.ApjSession.GetMenuJson(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>Le menu de l'utilisateur en JSON (calcule une fois par session).</summary>
+        </member>
+        <member name="M:Apj.Web.ApjSession.GetMenuCourant(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>L'entree de menu active (parametre currentMenu, retenu en session).</summary>
+        </member>
+        <member name="T:Apj.Web.Controllers.ApjConnexionController">
+            <summary>
+            Connexion et deconnexion (index.jsp, testLogin.jsp et deconnexion.jsp en Java).
+            GET /connexion : le formulaire ; POST /connexion : la verification ; GET /deconnexion.
+            </summary>
+        </member>
+        <member name="M:Apj.Web.Controllers.ApjConnexionController.PageAccueil(System.String)">
+            <summary>
+            La page d'accueil du role (USERHOMEPAGE.URLPAGE). Une valeur ecrite pour les JSP ("caisse/etat.jsp")
+            passe par TransformerLienMenu ; sans page propre au role, LienAccueil.
+            </summary>
+        </member>
+        <member name="M:Apj.Web.Controllers.ApjConnexionController.Deroulante(System.String,System.String)">
+            <summary>Les options d'une liste dependante : /apj/deroulante?cle=...&amp;valeur=... (JSON).</summary>
+        </member>
+    </members>
+</doc>

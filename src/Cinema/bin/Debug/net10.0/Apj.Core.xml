@@ -1,0 +1,705 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Apj.Core</name>
+    </assembly>
+    <members>
+        <member name="T:Apj.Bean.NonColonneAttribute">
+            <summary>
+            A poser sur une propriete qui n'est PAS une colonne (un calcul, un objet lie...).
+            Sans cette annotation, le noyau compare quand meme les proprietes aux colonnes de la table
+            et ignore celles qui n'existent pas en base : elle sert surtout a rendre l'intention claire.
+            </summary>
+        </member>
+        <member name="T:Apj.Bean.CGenUtil">
+             <summary>
+             Equivalent de bean.CGenUtil : la recherche generique.
+            
+             Principe : on remplit un objet "critere" (ex. new Seance { Idfilm = "FLM001" }),
+             et chaque attribut texte non vide devient un filtre upper(col) like upper('%valeur%').
+             Les nombres et les dates du critere sont ignores : on les filtre par intervalle (colInt/valInt)
+             ou dans apresWhere.
+             <code>
+             var seances = (Seance[])CGenUtil.Rechercher(new Seance(), null, null, c, " and daty >= trunc(sysdate)");
+             </code>
+             Le tableau renvoye a le vrai type de la classe : le cast (Seance[]) fonctionne comme en Java.
+             Si c est null, une connexion est ouverte et fermee pour la recherche.
+             </summary>
+        </member>
+        <member name="P:Apj.Bean.CGenUtil.NbParPage">
+            <summary>Nombre de lignes par page quand npp &lt;= 0 (Parametre.getNbParPage en Java).</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.Rechercher(Apj.Bean.ClassMAPTable,System.String[],System.String[],Apj.Utils.Connexion,System.String)">
+            <summary>select * from NomTableSelect where [criteres de e] [intervalles] apresWhere.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.Rechercher``1(``0,Apj.Utils.Connexion,System.String)">
+            <summary>Version generique : <c>Seance[] s = CGenUtil.Rechercher&lt;Seance&gt;(new Seance(), c, " and ...")</c>.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.Rechercher(Apj.Bean.ClassMAPTable,System.String,Apj.Utils.Connexion)">
+            <summary>Execute une requete SQL complete et remplit des objets du type de e.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.RechercherPrecis(Apj.Bean.ClassMAPTable,System.String[],System.String[],Apj.Utils.Connexion,System.String)">
+            <summary>Recherche exacte : col like 'valeur' (sans les %).</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.RechercherSimple(System.String,Apj.Utils.Connexion)">
+            <summary>La premiere colonne de la premiere ligne (un count(*), un sum...). null si aucune ligne.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.ExecuteReq(System.String,Apj.Utils.Connexion)">
+            <summary>Execute une requete sans resultat.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.GetMereAvecFille(Apj.Bean.ClassMere,Apj.Utils.Connexion,System.String)">
+            <summary>Recharge la mere (par son id) avec ses lignes.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.RechercherPage(Apj.Bean.ClassMAPTable,System.String[],System.String[],System.Int32,System.String,System.String[],Apj.Utils.Connexion,System.Int32)">
+            <summary>
+            Une page de resultats + les sommes des colonnes nomColSomme + le nombre total de lignes.
+            npp = nombre par page (&lt;= 0 : NbParPage ; -2 : tout, sans pagination).
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.RechercherPageMax(Apj.Bean.ClassMAPTable,System.String[],System.String[],System.Int32,System.String,System.String[],Apj.Utils.Connexion,System.Int32)">
+            <summary>Comme le Java : toutes les lignes jusqu'a la fin de la page demandee (rownum &lt;= fin), avec les totaux.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.RechercherPageMaxSansRecap(Apj.Bean.ClassMAPTable,System.String[],System.String[],System.Int32,System.String,System.String[],Apj.Utils.Connexion,System.Int32)">
+            <summary>Comme RechercherPageMax, sans calcul des totaux.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.RechercherPageGroupe(Apj.Bean.ClassMAPTable,System.String[],System.String[],System.String[],System.String[],System.Int32,System.String,System.String[],System.String,Apj.Utils.Connexion,System.Int32)">
+            <summary>
+            Recherche groupee paginee : select groupe..., sum(somme)..., count(*) nombrepargroupe ... group by groupe.
+            La classe e doit avoir une propriete pour chaque colonne de groupe et de somme.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.CalculSommeNombre(Apj.Bean.ClassMAPTable,System.String,System.String[],System.String[],System.String[],Apj.Utils.Connexion)">
+            <summary>[somme col1, somme col2, ..., nombre de lignes].</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.SansOrderBy(System.String)">
+            <summary>Enleve le "order by ..." final (interdit dans un count(*)).</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.MakeWhere(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>
+            Le where genere depuis les attributs TEXTE remplis de l'objet critere :
+            - attribut cle primaire : col like 'valeur' (exact) ;
+            - attribut en recherche precise : upper(col) like upper('valeur') ;
+            - sinon : upper(col) like upper('%valeur%').
+            '*' et ',' dans une valeur servent de joker (%). Les nombres et dates sont ignores.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.MakeWherePrecis(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>Comme MakeWhere mais toujours exact (col like 'valeur').</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.MakeWhereIntervalle(System.String[],System.String[])">
+            <summary>
+            Filtres par intervalle : colInt = {"daty", "montant"}, valInt = {min1, max1, min2, max2}.
+            Une borne vide est ignoree. Les dates sont acceptees en yyyy-MM-dd (champ HTML) ou dd/MM/yyyy.
+            Une valeur invalide donne " AND 1>2" (aucun resultat), comme en Java.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.GetListeChampPage(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>La liste des colonnes lues (col1,col2,...) pour les sous-requetes paginees.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.GetValeurFieldByMethod(Apj.Bean.ClassMAPTable,System.String)">
+            <summary>Valeur d'un attribut par son nom (getValeurFieldByMethod).</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.Save(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>Insere l'objet (cle primaire calculee si absente). La transaction est celle de c.</summary>
+        </member>
+        <member name="M:Apj.Bean.CGenUtil.Executer(Apj.Bean.ClassMAPTable,System.String,Apj.Utils.Connexion)">
+            <summary>
+            Lit les lignes d'une requete et fabrique un tableau du type exact de e
+            (Seance[] pour un critere Seance), pour que le cast fonctionne.
+            </summary>
+        </member>
+        <member name="T:Apj.Bean.ChampTable">
+            <summary>
+            Une colonne de table reliee a une propriete de la classe (bean.Champ en Java).
+            Renomme en ChampTable pour ne pas se confondre avec Apj.Affichage.Champ (un champ de formulaire).
+            </summary>
+        </member>
+        <member name="P:Apj.Bean.ChampTable.NomColonne">
+            <summary>Nom de la colonne en base (en majuscules, comme Oracle le renvoie).</summary>
+        </member>
+        <member name="P:Apj.Bean.ChampTable.TypeColonne">
+            <summary>Type Oracle : VARCHAR2, NUMBER, DATE, TIMESTAMP(6)...</summary>
+        </member>
+        <member name="P:Apj.Bean.ChampTable.Taille">
+            <summary>DATA_PRECISION.</summary>
+        </member>
+        <member name="P:Apj.Bean.ChampTable.Precision">
+            <summary>DATA_SCALE (nombre de decimales). 0 pour un entier.</summary>
+        </member>
+        <member name="P:Apj.Bean.ChampTable.Propriete">
+            <summary>La propriete C# correspondante (null tant que la colonne n'est pas reliee a une classe).</summary>
+        </member>
+        <member name="P:Apj.Bean.ChampTable.NomAttribut">
+            <summary>Le nom tel qu'ecrit dans la classe (ex. "idclient").</summary>
+        </member>
+        <member name="T:Apj.Bean.ClassEtat">
+            <summary>
+            Equivalent de bean.ClassEtat : un objet avec un cycle de vie (colonne ETAT).
+            1 = cree, 11 = valide (vise), 0 = annule, 9 = cloture... voir <see cref="T:Apj.Constantes.ConstanteEtat"/>.
+            </summary>
+        </member>
+        <member name="P:Apj.Bean.ClassEtat.Etat">
+            <summary>L'etat de l'objet. Vaut 1 (cree) a la construction, comme en Java.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassEtat.UpdateObject(System.String,Apj.Utils.Connexion)">
+            <summary>Un objet deja valide ne peut plus etre modifie.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassEtat.UpdateEtat(System.Int32,System.String,Apj.Utils.Connexion)">
+            <summary>update table set etat = ... sans historique.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassEtat.ValiderObject(System.String,Apj.Utils.Connexion)">
+            <summary>
+            Valider (viser) : controle de modification, passage a l'etat 11, UPDATE + historique "Validation par ...".
+            A redefinir pour ajouter un traitement (appeler base.ValiderObject en premier).
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassEtat.Viser(Apj.Utilisateur.UserEJB,Apj.Utils.Connexion)">
+            <summary>Le visa par un utilisateur connecte (sans circuit de roles de validation).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassEtat.AnnulerVisa(System.String,Apj.Utils.Connexion)">
+            <summary>Retour a l'etat cree (1).</summary>
+        </member>
+        <member name="T:Apj.Bean.ClassFille">
+            <summary>
+            Equivalent de bean.ClassFille : une ligne rattachee a une mere (ClassMere).
+            <code>
+            public ReservationDetail()
+            {
+                SetNomTable("RESERVATIONDETAIL");
+                SetNomClasseMere(typeof(Reservation));
+                SetLiaisonMere("idreservation");
+            }
+            </code>
+            Difference avec le Java : le nom de la classe mere est propre a chaque classe
+            (en Java il etait static et donc partage par toutes les ClassFille).
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassFille.ValiderObject(System.String,Apj.Utils.Connexion)">
+            <summary>Une ligne ne se valide pas seule : c'est la mere qui porte le visa.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassFille.FindMere(System.String,Apj.Utils.Connexion)">
+            <summary>Charge la mere de cette ligne.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassFille.ControlerUpdate(Apj.Utils.Connexion)">
+            <summary>On ne modifie pas une ligne dont la mere est deja validee.</summary>
+        </member>
+        <member name="T:Apj.Bean.ClassMAPTable">
+             <summary>
+             Equivalent de bean.ClassMAPTable : une classe = une table.
+            
+             Le SQL n'est jamais ecrit dans les classes metier : il est genere par reflexion
+             en comparant les proprietes publiques de la classe aux colonnes de la table.
+            
+             Contrat minimal d'une classe metier :
+             <code>
+             public class Salle : ClassMAPTable
+             {
+                 public string? Id { get; set; }
+                 public string? Nom { get; set; }
+            
+                 public Salle() { SetNomTable("SALLE"); }
+            
+                 public override void ConstruirePK(Connexion c)
+                 {
+                     PreparePk("SAL", "GETSEQSALLE");   // prefixe + fonction-sequence Oracle
+                     Id = MakePK(c);
+                 }
+                 public override string? GetTuppleID() => Id;
+                 public override string GetAttributIDName() => "id";
+             }
+             </code>
+            
+             L'etat technique (nom de table, mode...) est expose par des methodes Get/Set et non par des
+             proprietes : ainsi il ne peut jamais etre pris pour une colonne.
+             </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetTuppleID">
+            <summary>La valeur de la cle primaire (ex. return Id;).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetAttributIDName">
+            <summary>Le nom de l'attribut cle primaire (ex. "id").</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetNomTable">
+            <summary>La table d'ecriture (insert, update, delete).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.SetNomTable(System.String)">
+            <summary>Ne fait PAS d'insert : retient seulement le nom de la table. Ignore une valeur vide.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetNomTableSelect">
+            <summary>La table (ou vue) de lecture ; par defaut la table d'ecriture.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetClassName">
+            <summary>Le nom complet de la classe (ex. "Cinema.Film.Seance").</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetGroupeTable">
+            <summary>Le "groupe" de la classe = son namespace (le package en Java). Sert aux droits (ACTIONROLE.GROUPETABLE).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetNomSequenceDirecte">
+            <summary>Une sequence Oracle utilisee directement dans l'insert : id = 'PREFIXE'||SEQ.nextval.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.IsSynchro">
+            <summary>Synchronisation entre serveurs (REQUETE_A_ENVOYER) : non geree dans la version .NET.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetMotCles">
+            <summary>Les attributs utilises pour la recherche par mot-cle.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.PreparePk(System.String,System.String)">
+            <summary>Retient le prefixe et la fonction-sequence : PreparePk("SEA", "GETSEQSEANCE").</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.MakePK(Apj.Utils.Connexion)">
+            <summary>Prefixe + numero de sequence complete par des zeros : "SEA000012".</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.ConstruirePK(Apj.Utils.Connexion)">
+            <summary>Par defaut : fabrique la cle avec MakePK et la range dans l'attribut id.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.SetValChamp(System.String,System.Object)">
+            <summary>Affecte un attribut par son nom, en convertissant la valeur (chaine de formulaire, nombre...).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetValeur(System.String)">
+            <summary>La valeur d'un attribut par son nom (null si l'attribut n'existe pas).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetValInsert(System.String)">
+            <summary>La valeur d'un attribut en chaine (getValInsert en Java).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.CreateObject(System.String,Apj.Utils.Connexion)">
+            <summary>
+            Creer l'objet : Controler, cle primaire si absente, INSERT + historique.
+            C'est la methode a redefinir pour ajouter des regles (puis appeler base.CreateObject).
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.InsertToTable(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>INSERT de l'objet puis de sa ligne d'historique.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.InsertToTable(Apj.Utils.Connexion)">
+            <summary>INSERT INTO table (colonnes) VALUES (:1, :2, ...), parametre.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.Parametre(Apj.Bean.ChampTable,System.Object)">
+            <summary>Le parametre Oracle d'une valeur, type d'apres la colonne.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.UpdateToTable(Apj.Utils.Connexion)">
+            <summary>UPDATE table SET col = :1, ... WHERE id = :n (toutes les colonnes de la classe).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.UpdateToTable(System.String,Apj.Utils.Connexion)">
+            <summary>UPDATE table SET {apresSet} WHERE id = ... (pour ne changer que quelques colonnes).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.UpdateToTableWithHisto(System.String,Apj.Utils.Connexion)">
+            <summary>UPDATE + ligne d'historique "Modification par ..." (ou "Validation par ..." lors d'un visa).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.DeleteToTable(Apj.Utils.Connexion)">
+            <summary>
+            DELETE FROM table WHERE id = ...
+            Difference avec le Java : pas de commit ici, c'est l'appelant qui valide la transaction.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.GetById(System.String,System.String,Apj.Utils.Connexion)">
+            <summary>
+            Charge l'objet d'id donne. Attention, comme en Java : les autres attributs deja remplis
+            dans l'objet servent aussi de filtre.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.RechercherPage(System.String[],System.String[],System.Int32,System.String,System.String[],Apj.Utils.Connexion,System.Int32)">
+            <summary>Recherche paginee a partir de cet objet critere.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.DupliquerSansBase">
+            <summary>Copie de l'objet en memoire (sans base).</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMAPTable.ToJson">
+            <summary>Les attributs et leurs valeurs en JSON.</summary>
+        </member>
+        <member name="T:Apj.Bean.ClassMere">
+            <summary>
+            Equivalent de bean.ClassMere : un objet "maitre" avec ses lignes (ClassFille).
+            Exemple : une Reservation et ses ReservationDetail.
+            <code>
+            public Reservation()
+            {
+                SetNomTable("RESERVATION");
+                SetNomClasseFille(typeof(ReservationDetail));   // ou "Cinema.Reservation.ReservationDetail"
+                SetLiaisonFille("idreservation");                // colonne de la fille qui pointe vers la mere
+            }
+            </code>
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMere.CreateObjectFille(System.String,Apj.Utils.Connexion)">
+            <summary>Relie chaque ligne a la mere (colonne de liaison) puis la cree.</summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMere.GetFille(System.String,Apj.Utils.Connexion,System.String)">
+            <summary>
+            Les lignes de cette mere. Si elles sont deja en memoire et qu'aucun filtre n'est demande,
+            on les renvoie sans requete.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ClassMere.GetMereFille(System.String,System.String,Apj.Utils.Connexion)">
+            <summary>Recharge la mere depuis la base, avec ses lignes.</summary>
+        </member>
+        <member name="T:Apj.Bean.ClassUser">
+            <summary>
+            Equivalent de bean.ClassUser : ajoute les colonnes de tracabilite utilisateur.
+            Elles ne sont lues et ecrites que si la table les contient vraiment.
+            </summary>
+        </member>
+        <member name="T:Apj.Bean.ListeColonneTable">
+             <summary>
+             Equivalent de bean.ListeColonneTable : fait le lien entre les colonnes d'une table Oracle
+             et les proprietes d'une classe. Tout est mis en cache (une seule lecture par table).
+            
+             Les colonnes sont lues dans la vue LISTECOLONNETABLE du socle APJ
+             (ou USER_TAB_COLUMNS si la vue n'existe pas).
+             </summary>
+        </member>
+        <member name="M:Apj.Bean.ListeColonneTable.ViderCache">
+            <summary>Vide les caches (apres une modification de structure en base).</summary>
+        </member>
+        <member name="M:Apj.Bean.ListeColonneTable.GetFieldListeHeritage(Apj.Bean.ClassMAPTable)">
+            <summary>
+            Les proprietes "colonnes possibles" d'une classe : publiques, lisibles et modifiables,
+            declarees dans la classe ou ses parents, sauf celles de ClassMAPTable et celles marquees [NonColonne].
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ListeColonneTable.GetChampFromTable(System.String,Apj.Utils.Connexion)">
+            <summary>Les colonnes d'une table ou d'une vue, dans l'ordre de COLUMN_ID.</summary>
+        </member>
+        <member name="M:Apj.Bean.ListeColonneTable.GetFromListe(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>Colonnes de la table de LECTURE (NomTableSelect, souvent une vue) presentes dans la classe.</summary>
+        </member>
+        <member name="M:Apj.Bean.ListeColonneTable.GetChampBase(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>Colonnes de la table d'ECRITURE (NomTable) presentes dans la classe : celles qu'on insere et modifie.</summary>
+        </member>
+        <member name="T:Apj.Bean.ResultatEtSomme">
+            <summary>
+            Le resultat d'une recherche paginee : les objets de la page + les totaux.
+            SommeEtNombre contient une case par colonne de somme, puis le NOMBRE total de lignes en derniere case.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.ResultatEtSomme.GetNombre">
+            <summary>Le nombre total de lignes (toutes pages confondues).</summary>
+        </member>
+        <member name="T:Apj.Bean.TypeObjet">
+            <summary>
+            Equivalent de bean.TypeObjet : une table de reference generique (id, val, desce).
+            <code>new TypeObjet("TYPEPLACE")</code> lit n'importe quelle table qui a ces trois colonnes.
+            </summary>
+        </member>
+        <member name="T:Apj.Bean.TypeResolver">
+            <summary>
+            Remplace Class.forName(...) : retrouve un type par son nom complet ("Cinema.Reservation.Reservation")
+            ou par son nom court ("Reservation") dans tous les assemblies charges.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.TypeResolver.NouvelleInstance(System.String)">
+            <summary>new Classe() a partir de son nom (Class.forName(nom).newInstance()).</summary>
+        </member>
+        <member name="T:Apj.Bean.Valeurs">
+            <summary>
+            Conversions de valeurs entre la base, les formulaires (chaines) et les proprietes C#.
+            Reprend les regles de ClassMAPTable.setValChamp en Java :
+            chaine vide -> null pour un texte, 0 pour un nombre ; date en yyyy-MM-dd ou dd/MM/yyyy.
+            </summary>
+        </member>
+        <member name="M:Apj.Bean.Valeurs.Convertir(System.Object,System.Type)">
+            <summary>Convertit une valeur quelconque vers le type d'une propriete.</summary>
+        </member>
+        <member name="M:Apj.Bean.Valeurs.VersChaine(System.Object)">
+            <summary>Texte d'une valeur pour un formulaire ou un tableau HTML.</summary>
+        </member>
+        <member name="M:Apj.Bean.Valeurs.PourLog(System.Object)">
+            <summary>Valeur lisible dans un log SQL, comme l'APJ Java l'affiche en mode debug.</summary>
+        </member>
+        <member name="T:Apj.Constantes.ConstanteEtat">
+            <summary>Equivalent de constante.ConstanteEtat : les valeurs de la colonne ETAT.</summary>
+        </member>
+        <member name="M:Apj.Constantes.ConstanteEtat.EtatToChaine(System.String)">
+            <summary>Le libelle colore d'un etat, comme dans les listes APJ.</summary>
+        </member>
+        <member name="T:Apj.Historique.MapHistorique">
+            <summary>
+            Equivalent de historique.MapHistorique : une ligne de la table HISTORIQUE.
+            Une ligne est ecrite a chaque insertion, modification, validation et suppression faite par l'APJ.
+            </summary>
+        </member>
+        <member name="M:Apj.Historique.MapHistorique.#ctor(System.String,System.String,System.String,System.String)">
+            <summary>Historique sans cle : elle sera calculee a l'insertion.</summary>
+        </member>
+        <member name="M:Apj.Historique.MapHistorique.#ctor(System.String,System.String,System.String,System.String,Apj.Utils.Connexion)">
+            <summary>Historique avec sa cle calculee tout de suite (EX + 10 chiffres).</summary>
+        </member>
+        <member name="T:Apj.Historique.MapUtilisateur">
+            <summary>
+            Equivalent de historique.MapUtilisateur : un utilisateur (table UTILISATEUR,
+            lu a la connexion dans les vues UTILISATEURVALIDE et UTILISATEURVUE qui ajoutent le RANG).
+            </summary>
+        </member>
+        <member name="P:Apj.Historique.MapUtilisateur.Rang">
+            <summary>Rang du role (vient de la table ROLES par les vues ; absent de la table UTILISATEUR).</summary>
+        </member>
+        <member name="M:Apj.Historique.MapUtilisateur.IsSuperUser">
+            <summary>Les roles "dg" et "controle" voient tout.</summary>
+        </member>
+        <member name="M:Apj.Historique.MapUtilisateur.GetActionRoles(Apj.Utils.Connexion)">
+            <summary>Les droits (ACTIONROLE) qui concernent cet utilisateur : les siens, ceux de sa direction, ceux de son rang.</summary>
+        </member>
+        <member name="T:Apj.Historique.MapUtilisateurServiceDirection">
+            <summary>Equivalent de historique.MapUtilisateurServiceDirection : l'utilisateur avec son service et sa direction.</summary>
+        </member>
+        <member name="T:Apj.Historique.ParamCrypt">
+            <summary>
+            Equivalent de historique.ParamCrypt : le parametre de cryptage du mot de passe d'un utilisateur
+            (niveau de decalage et sens). Table PARAMCRYPT.
+            </summary>
+        </member>
+        <member name="T:Apj.Historique.UtilisateurUtil">
+            <summary>
+            Equivalent de historique.UtilisateurUtil : verification du login et du mot de passe.
+            Le mot de passe saisi est crypte avec le ParamCrypt de l'utilisateur, puis compare a PWDUSER.
+            </summary>
+        </member>
+        <member name="M:Apj.Historique.UtilisateurUtil.TesteValide(System.String,System.String,Apj.Utils.Connexion)">
+            <summary>Verifie dans la vue UTILISATEURVALIDE (utilisateurs non desactives).</summary>
+        </member>
+        <member name="M:Apj.Historique.UtilisateurUtil.TesteValide(System.String,System.String,System.String,Apj.Utils.Connexion)">
+            <summary>Verifie dans une table ou vue au choix (ex. "utilisateurVue").</summary>
+        </member>
+        <member name="M:Apj.Historique.UtilisateurUtil.CrypterPourUtilisateur(System.String,Apj.Historique.ParamCrypt)">
+            <summary>Le mot de passe crypte a enregistrer pour un utilisateur (creation ou changement).</summary>
+        </member>
+        <member name="T:Apj.Menu.MenuDynamique">
+            <summary>
+            Equivalent de menu.MenuDynamique : le menu lateral, lu dans la table MENUDYNAMIQUE.
+            Les entrees visibles par un utilisateur sont donnees par USERMENU
+            (par utilisateur, role, service ou direction ; interdit = 1 pour retirer une entree).
+            Une entree autorisee rend aussi visibles ses parents et ses enfants.
+            </summary>
+        </member>
+        <member name="M:Apj.Menu.MenuDynamique.ViderCache">
+            <summary>Oublie le menu en memoire (apres une modification de MENUDYNAMIQUE).</summary>
+        </member>
+        <member name="M:Apj.Menu.MenuDynamique.GetElementMenu(Apj.Historique.MapUtilisateur,Apj.Utilisateur.CNAPSUser,Apj.Utils.Connexion)">
+            <summary>
+            L'arbre du menu de l'utilisateur, niveau par niveau : arbre[0] = niveau 1, arbre[1] = niveau 2...
+            </summary>
+        </member>
+        <member name="M:Apj.Menu.MenuDynamique.GetHref(Apj.Menu.MenuDynamique,System.Func{System.String,System.String})">
+            <summary>Le lien d'une entree, avec currentMenu pour garder l'entree ouverte. "#" si pas de lien.</summary>
+        </member>
+        <member name="M:Apj.Menu.MenuDynamique.RenderMenuJson(System.Collections.Generic.List{System.Collections.Generic.List{Apj.Menu.MenuDynamique}},System.Func{System.String,System.String})">
+            <summary>Le menu en JSON (lu par sidebar.js) : [{id, libelle, icone, href, description, niveau, fils:[...]}].</summary>
+        </member>
+        <member name="T:Apj.Utilisateur.ConstanteUser">
+            <summary>Equivalent de utilitaire.ConstanteUser et bean.Constante (rangs).</summary>
+        </member>
+        <member name="P:Apj.Utilisateur.ConstanteUser.RangDG">
+            <summary>A partir de ce rang, l'utilisateur a tous les droits (DG).</summary>
+        </member>
+        <member name="P:Apj.Utilisateur.ConstanteUser.RangMahitaNyHafa">
+            <summary>A partir de ce rang, l'utilisateur voit les objets saisis par les autres (sinon seulement les siens).</summary>
+        </member>
+        <member name="T:Apj.Utilisateur.ActionRole">
+            <summary>
+            Equivalent de utilisateur.ActionRole : un droit de la table ACTIONROLE.
+            Une ligne autorise une ACTION ("insert", "update", "validate"...) sur une table (NOMTABLEOBJET)
+            a partir d'un rang (ROLEMINIMUM), eventuellement limitee a une direction ou un utilisateur.
+            Si la table ACTIONROLE est vide, tout est autorise.
+            </summary>
+        </member>
+        <member name="M:Apj.Utilisateur.ActionRole.EstAutorise(Apj.Historique.MapUtilisateur,System.String,Apj.Bean.ClassMAPTable)">
+            <summary>Cette ligne de droit autorise-t-elle l'action ?</summary>
+        </member>
+        <member name="M:Apj.Utilisateur.ActionRole.EstAutorise(Apj.Utilisateur.ActionRole[],Apj.Historique.MapUtilisateur,System.String,Apj.Bean.ClassMAPTable)">
+            <summary>L'utilisateur peut-il faire l'action sur l'objet, d'apres sa liste de droits ?</summary>
+        </member>
+        <member name="T:Apj.Utilisateur.Configuration">
+            <summary>Equivalent de mg.cnaps.configuration.Configuration : une ligne de la table CONFIGURATION.</summary>
+        </member>
+        <member name="T:Apj.Utilisateur.HomePageURL">
+            <summary>Equivalent de HomePageURL : la page d'accueil d'un role (table USERHOMEPAGE).</summary>
+        </member>
+        <member name="T:Apj.Utilisateur.CNAPSUser">
+            <summary>
+            Equivalent de mg.cnaps.utilisateur.CNAPSUser : le service et la direction d'un utilisateur
+            (table CNAPS_USER). Sert a filtrer le menu par service ou direction.
+            </summary>
+        </member>
+        <member name="T:Apj.Utilisateur.UserEJB">
+             <summary>
+             Equivalent de user.UserEJB / UserEJBBean : l'utilisateur connecte et toutes les operations
+             qu'il fait sur les objets (creer, modifier, viser, supprimer, rechercher).
+            
+             Un UserEJB est cree a la connexion (<see cref="M:Apj.Utilisateur.UserEJB.TestLogin(System.String,System.String,System.String,System.String)"/>) et garde en session.
+             Chaque operation verifie les droits (ACTIONROLE), remplit iduser/etat, et ecrit l'historique.
+            
+             Les methodes sans connexion ouvrent leur propre transaction (commit si tout va bien, rollback sinon).
+             Les methodes avec connexion utilisent la transaction de l'appelant et ne valident rien.
+            
+             Pour ajouter des donnees propres au projet (ex. la societe du cinema), heriter de cette classe
+             et redefinir <see cref="M:Apj.Utilisateur.UserEJB.ApresLogin(Apj.Utils.Connexion)"/>.
+             </summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.TestLogin(System.String,System.String,System.String,System.String)">
+            <summary>
+            Verifie le login et le mot de passe, puis charge ce dont les pages ont besoin :
+            utilisateur, droits, configuration, page d'accueil.
+            </summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.ApresLogin(Apj.Utils.Connexion)">
+            <summary>Point d'extension : charger ici les donnees propres au projet apres la connexion.</summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.FindHomePageServices(System.String,Apj.Utils.Connexion)">
+            <summary>La page d'accueil du role (table USERHOMEPAGE), sinon "accueil".</summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.TestRangUser(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>
+            Filtre "je ne vois que ce que j'ai saisi" pour les utilisateurs de petit rang,
+            sur les tables qui ont une colonne IDUSER.
+            </summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.CreateObject(Apj.Bean.ClassMAPTable)">
+            <summary>Cree l'objet dans sa propre transaction.</summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.CreateObject(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>Droits, etat = 1, iduser = l'utilisateur, puis o.CreateObject (controles, cle, insert, historique).</summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.CreateObjectMultiple(Apj.Bean.ClassMAPTable,System.String,Apj.Bean.ClassMAPTable[])">
+            <summary>
+            Cree une mere et ses lignes dans UNE transaction : les lignes sont attachees a la mere,
+            puis CreateObject(mere) insere tout. Une erreur n'importe ou annule tout.
+            </summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.ValiderObject(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>
+            Viser l'objet : il est RECHARGE depuis la base (avec ses lignes pour une mere),
+            on refuse s'il est deja vise, puis on appelle sa methode Viser / ValiderObject.
+            </summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.DeleteObject(Apj.Bean.ClassMAPTable,Apj.Utils.Connexion)">
+            <summary>Refuse de supprimer un objet deja vise, puis supprime avec historique.</summary>
+        </member>
+        <member name="M:Apj.Utilisateur.UserEJB.DansUneTransaction``1(System.Func{Apj.Utils.Connexion,``0})">
+            <summary>Ouvre une connexion, execute, commit ; rollback en cas d'erreur.</summary>
+        </member>
+        <member name="T:Apj.Utils.Connexion">
+             <summary>
+             Equivalent de java.sql.Connection dans l'APJ.
+            
+             En JDBC, une connexion porte elle-meme sa transaction (setAutoCommit(false), commit, rollback).
+             En ADO.NET, la transaction est un objet a part qu'il faut donner a chaque commande.
+             Cette classe recolle les deux mondes : on l'utilise exactement comme en Java.
+            
+             <code>
+             using var c = new UtilDB().GetConn();
+             c.SetAutoCommit(false);
+             ...
+             c.Commit();
+             </code>
+            
+             Difference avec Oracle JDBC : a la fermeture, une transaction non validee est ANNULEE
+             (JDBC la validait). Il faut donc toujours appeler Commit() explicitement.
+             </summary>
+        </member>
+        <member name="M:Apj.Utils.Connexion.CreateCommand(System.String)">
+            <summary>Cree une commande deja rattachee a la transaction en cours.</summary>
+        </member>
+        <member name="M:Apj.Utils.Connexion.ExecuteUpdate(System.String)">
+            <summary>Execute une requete sans resultat (insert, update, delete, ddl).</summary>
+        </member>
+        <member name="T:Apj.Utils.UtilDB">
+             <summary>
+             Equivalent de utilitaire.UtilDB : ouvre les connexions a partir de la configuration.
+            
+             La configuration se lit comme en Java, dans un fichier apj.properties :
+             <code>
+             apj.connection.url=jdbc:oracle:thin:@127.0.0.1:1521:EE
+             apj.connection.user=cinema
+             apj.connection.password=cinema
+             apj.debug=true
+             </code>
+             Le fichier est cherche dans le dossier de l'application, puis dans le dossier courant.
+             On peut aussi configurer par code : <see cref="M:Apj.Utils.UtilDB.Configurer(System.String,System.String,System.String,System.Boolean)"/>.
+             </summary>
+        </member>
+        <member name="P:Apj.Utils.UtilDB.Properties">
+            <summary>Les proprietes lues (apj.connection.url, apj.debug, ...).</summary>
+        </member>
+        <member name="M:Apj.Utils.UtilDB.Debug(System.String)">
+            <summary>Affiche la requete dans la console si apj.debug=true (comme l'APJ Java).</summary>
+        </member>
+        <member name="M:Apj.Utils.UtilDB.ChargerProperties(System.String)">
+            <summary>Lit un fichier au format apj.properties (cle=valeur, # pour les commentaires).</summary>
+        </member>
+        <member name="M:Apj.Utils.UtilDB.Configurer(System.String,System.String,System.String,System.Boolean)">
+            <summary>Configure la connexion par code (url au format JDBC ou chaine ADO.NET).</summary>
+        </member>
+        <member name="M:Apj.Utils.UtilDB.Configurer(System.Collections.Generic.IDictionary{System.String,System.String})">
+            <summary>Configure a partir d'un dictionnaire (par exemple la section "Apj" d'appsettings.json).</summary>
+        </member>
+        <member name="M:Apj.Utils.UtilDB.ConstruireChaineConnexion">
+            <summary>
+            Transforme l'url de apj.properties en chaine de connexion ODP.NET.
+            Accepte : jdbc:oracle:thin:@hote:port:SID, jdbc:oracle:thin:@//hote:port/service,
+            ou directement une chaine ADO.NET ("Data Source=...").
+            </summary>
+        </member>
+        <member name="M:Apj.Utils.UtilDB.GetConn">
+            <summary>
+            Ouvre une connexion et regle le format de date de la session (dd/mm/yyyy), comme l'APJ Java.
+            A la difference du Java, une erreur de connexion leve une exception au lieu de renvoyer null.
+            </summary>
+        </member>
+        <member name="T:Apj.Utils.Utilitaire">
+            <summary>
+            Equivalent de utilitaire.Utilitaire : seulement les fonctions dont le noyau
+            et les pages ont besoin (le Java en compte plus de 4000 lignes).
+            </summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.DateDuJourSql">
+            <summary>La date du jour sans l'heure (java.sql.Date du jour).</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.HeureCourante">
+            <summary>L'heure courante au format HH:mm:ss.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.FormatterDaty(System.Nullable{System.DateTime})">
+            <summary>Format d'affichage APJ : dd/MM/yyyy.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.FormatterDatySql(System.Nullable{System.DateTime})">
+            <summary>Format pour une requete SQL (la session Oracle est en dd/mm/yyyy).</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.FormatterDatyHtml(System.Nullable{System.DateTime})">
+            <summary>Format attendu par un champ HTML &lt;input type="date"&gt;.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.StringToDate(System.String)">
+            <summary>Lit une date saisie (yyyy-MM-dd ou dd/MM/yyyy). Renvoie null si vide.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.CheckHeureFormat(System.String)">
+            <summary>Verifie une heure HH:mm ou HH:mm:ss et la renvoie au format HH:mm:ss.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.StringToInt(System.String)">
+            <summary>Comme le Java : passe par un double, 0 si illisible.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.StringToDouble(System.String)">
+            <summary>Accepte "1 500,50" ou "1500.50". 0 si illisible.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.CompleterInt(System.Int32,System.Int32)">
+            <summary>Complete un nombre par des zeros a gauche : CompleterInt(6, 42) = "000042".</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.FormaterAr(System.Double)">
+            <summary>Affichage d'un montant a la francaise : 1 500,50.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.ReplaceChar(System.String)">
+            <summary>Joker de recherche APJ : '*' et ',' deviennent '%'.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.Split(System.String,System.String)">
+            <summary>Comme StringTokenizer : chaque caractere de sep est un separateur, les morceaux vides sont ignores.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.EchapperSql(System.String)">
+            <summary>Double les apostrophes pour une valeur placee dans une requete SQL.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.GetMaxSeq(System.String,Apj.Utils.Connexion)">
+            <summary>select FONCTION from dual : la valeur suivante d'une fonction-sequence (GETSEQxxx).</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.ValeurNumerique(System.Char)">
+            <summary>Character.getNumericValue limite a l'ASCII : 0-9 -> 0-9, a-z/A-Z -> 10-35, sinon -1.</summary>
+        </member>
+        <member name="M:Apj.Utils.Utilitaire.ChiffreBase36(System.Int32)">
+            <summary>Character.forDigit(k, 36) : '\0' si k hors de [0, 35].</summary>
+        </member>
+    </members>
+</doc>

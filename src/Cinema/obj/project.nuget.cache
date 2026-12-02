@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dgSpecHash": "dkS+kPegj2U=",
+  "success": true,
+  "projectFilePath": "/home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/Cinema.csproj",
+  "expectedPackageFiles": [
+    "/home/balou/.nuget/packages/oracle.manageddataaccess.core/23.26.401/oracle.manageddataaccess.core.23.26.401.nupkg.sha512",
+    "/home/balou/.nuget/packages/system.configuration.configurationmanager/8.0.0/system.configuration.configurationmanager.8.0.0.nupkg.sha512",
+    "/home/balou/.nuget/packages/system.diagnostics.performancecounter/8.0.0/system.diagnostics.performancecounter.8.0.0.nupkg.sha512",
+    "/home/balou/.nuget/packages/system.directoryservices.protocols/8.0.2/system.directoryservices.protocols.8.0.2.nupkg.sha512",
+    "/home/balou/.nuget/packages/system.security.cryptography.pkcs/10.0.13/system.security.cryptography.pkcs.10.0.13.nupkg.sha512",
+    "/home/balou/.nuget/packages/system.security.cryptography.protecteddata/8.0.0/system.security.cryptography.protecteddata.8.0.0.nupkg.sha512",
+    "/home/balou/.nuget/packages/apjnet.core/1.0.0/apjnet.core.1.0.0.nupkg.sha512",
+    "/home/balou/.nuget/packages/apjnet.web/1.0.0/apjnet.web.1.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
