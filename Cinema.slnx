@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/apj/" />
+  <Folder Name="/src/">
+    <Project Path="src/Cinema/Cinema.csproj" />
+  </Folder>
+  <Project Path="../apj/dotnet-apj/src/Apj.Core/Apj.Core.csproj" />
+  <Project Path="../apj/dotnet-apj/src/Apj.Web/Apj.Web.csproj" />
+</Solution>
