@@ -1,11 +1,11 @@
-namespace Cinema.metier;
-
 using Apj.Bean;
 using Apj.Utils;
 
+namespace Cinema.Metier;
+
 public class Salle : ClassMAPTable {
-    public string? id {get;set;}
-    public string? nom {get;set;}
+    public string? Id {get;set;}
+    public string? Nom {get;set;}
 
     public Salle() {
         SetNomTable("SALLE"); 
@@ -15,9 +15,9 @@ public class Salle : ClassMAPTable {
     public override void ConstruirePK(Connexion c)
     {
         PreparePk("SALLE", "GETSEQSALLE");     // -> LIV000001, LIV000002...
-        id = MakePK(c);
+        Id = MakePK(c);
     }
 
-    public override string? GetTuppleID() => id;
+    public override string? GetTuppleID() => Id;
     public override string GetAttributIDName() => "id";
 }
