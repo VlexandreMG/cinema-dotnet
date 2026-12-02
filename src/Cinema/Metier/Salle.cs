@@ -14,7 +14,7 @@ public class Salle : ClassMAPTable {
     // ═══ LA CLE PRIMAIRE ═══
     public override void ConstruirePK(Connexion c)
     {
-        PreparePk("SAL", "GETSEQSAL");     // -> LIV000001, LIV000002...
+        PreparePk("SAL", "GETSEQSALLE");     // -> LIV000001, LIV000002...
         Id = MakePK(c);
     }
 
