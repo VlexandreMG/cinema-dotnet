@@ -48,3 +48,4 @@
 /home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/obj/Debug/net10.0/Cinema.pdb
 /home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/obj/Debug/net10.0/Cinema.genruntimeconfig.cache
 /home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/obj/Debug/net10.0/ref/Cinema.dll
+/home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/obj/Debug/net10.0/Cinema.sourcelink.json

@@ -20,4 +20,18 @@ public class Salle : ClassMAPTable {
 
     public override string? GetTuppleID() => Id;
     public override string GetAttributIDName() => "id";
+
+    public Salle[] GetAll() {
+        using var c = new UtilDB().GetConn();
+        try
+        {
+            Object[] res = CGenUtil.Rechercher(new Salle(), null, null, c, " order by nom asc");
+            return (Salle[]) res;
+            // ... ton travail, en passant c partout ...
+        }
+        catch
+        {
+            throw;          // relance l'erreur (Java : throw e;)
+        }
+    }
 }
