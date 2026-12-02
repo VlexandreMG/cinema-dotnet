@@ -15,9 +15,9 @@ public class AccueilController : ApjController
     }
 
     [HttpGet("/test")]
-    public IActionResult GetAll() 
+    public IActionResult Test() 
     {
-        ViewData["Login"] = Salle.GetAll();
+        ViewData["NbSalles"] = Salle.GetAll().Length;
         return View();
     }
 }
