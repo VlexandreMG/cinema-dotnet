@@ -25,7 +25,7 @@ public class AccueilController : ApjController
     public IActionResult Creer() 
     {
         var sa = new Salle();
-        sa.Nom = " Salle D ";
+        sa.Nom = " ";
         Utilisateur.CreateObject(sa);
         ViewData["Salle"] = sa.Nom;
         return View();
