@@ -32,7 +32,24 @@ public class TypePlace : ClassMAPTable
     public override ClassMAPTable CreateObject(string u, Connexion c)
     {
         // a) nettoyer les valeurs saisies
+        Libelle = Libelle.Trim();
+
         // b) vérifier chaque règle : throw new Exception("message clair") si elle n'est pas respectée
+        if () {
+
+        }
+
+        if {
+            
+        }
+
+        if {
+            
+        }
+
+        if {
+            
+        }
         return base.CreateObject(u, c);     // c) enregistrer : TOUJOURS en dernier
     }
 
