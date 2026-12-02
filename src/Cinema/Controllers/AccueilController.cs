@@ -1,5 +1,6 @@
 using Apj.Web;
 using Microsoft.AspNetCore.Mvc;
+using Cinema.Metier;
 
 namespace Cinema.Controllers;
 
@@ -10,6 +11,13 @@ public class AccueilController : ApjController
     public IActionResult Index()
     {
         ViewData["Login"] = Utilisateur.GetUser()?.Loginuser;
+        return View();
+    }
+
+    [HttpGet("/test")]
+    public IActionResult GetAll() 
+    {
+        ViewData["Login"] = Salle.GetAll();
         return View();
     }
 }

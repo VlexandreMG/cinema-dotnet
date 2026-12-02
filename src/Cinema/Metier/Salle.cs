@@ -21,7 +21,7 @@ public class Salle : ClassMAPTable {
     public override string? GetTuppleID() => Id;
     public override string GetAttributIDName() => "id";
 
-    public Salle[] GetAll() {
+    public static Salle[] GetAll() {
         using var c = new UtilDB().GetConn();
         try
         {
