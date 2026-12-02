@@ -21,6 +21,16 @@ public class AccueilController : ApjController
         return View();
     }
 
+    [HttpGet("/test/suppr")]
+    public IActionResult Suppr() 
+    {
+        var sa = new Salle();
+        sa.Id = "SAL000019";
+        Utilisateur.DeleteObject(sa);
+        ViewData["Message"] = "La salle fut supprimer.";
+        return View();
+    }
+
     [HttpGet("/test/creer")]
     public IActionResult Creer() 
     {

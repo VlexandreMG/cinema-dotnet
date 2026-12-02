@@ -30,6 +30,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjdWVpbC9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/Views/Accueil/Suppr.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjdWVpbC9TdXBwci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/balou/S5/MrTahina/cinema-dotnet/src/Cinema/Views/Accueil/Test.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjdWVpbC9UZXN0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
