@@ -34,4 +34,15 @@ public class Salle : ClassMAPTable {
             throw;          // relance l'erreur (Java : throw e;)
         }
     }
+
+    public override ClassMAPTable CreateObject(string u, Connexion c)              // C#
+    {
+        Nom = Nom?.Trim();
+        if (string.IsNullOrEmpty(Nom))
+        {
+            throw new Exception("La salle n'a pas de nom. S'il vous plaît, mettez un nom.");
+        }
+        return base.CreateObject(u, c);
+    }
+
 }
