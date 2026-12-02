@@ -35,20 +35,20 @@ public class TypePlace : ClassMAPTable
         Libelle = Libelle.Trim();
 
         // b) vérifier chaque règle : throw new Exception("message clair") si elle n'est pas respectée
-        if () {
-
+        if (string.IsNullOrEmpty(Libelle)) {
+            throw new Exception ("Le type de place n'a pas de nom. Donner un nom s'il vous plaît");
         }
 
-        if {
-            
+        if (Prix <= 0) {
+            throw new Exception ("Le prix doit être superieur à 0.");
         }
 
-        if {
-            
+        if (Prix is string) {
+            throw new Exception ("Le prix ne doit pas être de type String s'il vous plaît.");
         }
 
-        if {
-            
+        if (Prix == null) {
+            throw new Exception ("Le prix doit exister ");
         }
         return base.CreateObject(u, c);     // c) enregistrer : TOUJOURS en dernier
     }
