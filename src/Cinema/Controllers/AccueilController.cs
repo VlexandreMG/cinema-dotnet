@@ -20,4 +20,6 @@ public class AccueilController : ApjController
         ViewData["NbSalles"] = Salle.GetAll().Length;
         return View();
     }
+
+    [HttpGet("/test/creer")]
 }
