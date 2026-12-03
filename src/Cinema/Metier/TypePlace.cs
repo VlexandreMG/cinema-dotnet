@@ -43,9 +43,9 @@ public class TypePlace : ClassMAPTable
             throw new Exception ("Le prix doit être superieur à 0.");
         }
 
-        if (Prix is string) {
-            throw new Exception ("Le prix ne doit pas être de type String s'il vous plaît.");
-        }
+        // if (Prix is string) {
+        //     throw new Exception ("Le prix ne doit pas être de type String s'il vous plaît.");
+        // }
 
         return base.CreateObject(u, c);     // c) enregistrer : TOUJOURS en dernier
     }
@@ -54,6 +54,6 @@ public class TypePlace : ClassMAPTable
     public static TypePlace[] GetAll()
     {
         using var c = new UtilDB().GetConn();
-        return (TypePlace[])CGenUtil.Rechercher(new TypePlace(), null, null, c, " order by <COLONNE>");
+        return (TypePlace[])CGenUtil.Rechercher(new TypePlace(), null, null, c, " order by libelle asc");
     }
 }
